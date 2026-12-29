@@ -1,0 +1,22 @@
+-- 코드를 작성해주세요
+-- 1. 각 세대를 구해야 한다.
+-- 세대가 몇 세대 인지 모르기 때문에 조인을 반복해주는 재귀를 사용해야 한다.
+
+WITH RECURSIVE GEN AS (
+    -- 시작점 : 1세대
+    SELECT ID, 1 AS GENERATION
+    FROM ECOLI_DATA
+    WHERE PARENT_ID IS NULL
+    
+    UNION ALL
+    
+    SELECT C.ID, P.GENERATION + 1
+    FROM GEN P JOIN ECOLI_DATA C
+    ON C.PARENT_ID = P.ID
+) SELECT COUNT(*), G.GENERATION
+FROM GEN G LEFT JOIN ECOLI_DATA C
+ON G.ID = C.PARENT_ID
+WHERE C.ID IS NULL
+GROUP BY G.GENERATION
+ORDER BY G.GENERATION;
+
